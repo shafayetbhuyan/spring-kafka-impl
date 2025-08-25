@@ -1,0 +1,7 @@
+### Publish Message to topic
+
+POST http://localhost:8081/producer/kafka-topic/send-message
+
+My 3rd Message from service
+
+###

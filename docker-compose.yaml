@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  kafka:
+    image: apache/kafka:latest
+    container_name: kafka-broker
+    restart: unless-stopped
+    ports:
+      - "9092:9092"    # For clients on the host machine
+      - "29092:29092"  # For clients in other Docker containers
+    environment:
+      # KRaft Configuration
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-broker:29093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+
+      # Listener Configuration
+      KAFKA_LISTENERS: CONTROLLER://0.0.0.0:29093,INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-broker:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+
+      # Cluster Settings
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: 1
+
+      # Use a fixed cluster ID to avoid generation issues
+      KAFKA_CLUSTER_ID: "5L6g3nShT-eMCtK--X86sw"
+    volumes:
+      - C:/Users/win-10/Documents/docker-volume/kafka-data/kafka:/tmp/kafka-logs
+    networks:
+      - kafka-net
+
+networks:
+  kafka-net:
+    driver: bridge
